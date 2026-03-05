@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DysHelper — Ajuda per a la dislèxia</title>
+
+  <!-- CDN icones (Font Awesome) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    /* FONS NO BLANC (requisit) */
+    :root{
+      --bg: #f2f6ff;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary2: #1d4ed8;
+      --danger: #dc2626;
+      --shadow: 0 10px 25px rgba(0,0,0,.08);
+      --r: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin: 10px 0 16px;
+    }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .logo{
+      width:44px; height:44px;
+      border-radius:14px;
+      background: rgba(37,99,235,.12);
+      display:grid; place-items:center;
+    }
+    h1{ margin:0; font-size:1.1rem; }
+    .subtitle{ margin-top:2px; color:var(--muted); font-size:.95rem; }
+
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#f8fafc;
+      color:var(--muted);
+      font-size:.95rem;
+      white-space:nowrap;
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    label{ font-weight:700; display:block; margin-bottom:6px; }
+    textarea{
+      width:100%;
+      min-height: 180px;
+      resize: vertical;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      outline: none;
+      background: #fff;
+    }
+
+    .row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+
+    .btn{
+      border:0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor:pointer;
+      background: var(--primary);
+      color:#fff;
+      font-weight:800;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      transition: transform .06s ease, background .2s ease, filter .2s ease;
+    }
+    .btn:hover{ background: var(--primary2); }
+    .btn:active{ transform: translateY(1px); }
+
+    .btn.secondary{
+      background:#eef2ff;
+      color:#1f2a44;
+      border:1px solid var(--border);
+    }
+    .btn.secondary:hover{ background:#e6ebff; }
+
+    .btn.danger{ background: var(--danger); }
+    .btn.danger:hover{ filter: brightness(.95); }
+
+    .small{ color: var(--muted); font-size:.92rem; }
+
+    .controls{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+      margin-top: 12px;
+    }
+    .control{
+      border:1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      background:#f8fafc;
+    }
+    input[type="range"]{ width:100%; }
+
+    /* MODE DISLÈXIA (aplicat al textarea) */
+    .dyslexia{
+      letter-spacing: 0.06em;
+      word-spacing: 0.16em;
+      line-height: 1.75;
+      font-size: 1.06rem;
+      font-family: "OpenDyslexic","Comic Sans MS","Verdana","Arial",sans-serif;
+    }
+
+    /* Overlays per “focus de lectura” */
+    .focus-on .overlay-top,
+    .focus-on .overlay-bottom{
+      display:block;
+    }
+    .overlay-top, .overlay-bottom{
+      display:none;
+      position:fixed;
+      left:0; right:0;
+      background: rgba(0,0,0,.18);
+      z-index: 40;
+      pointer-events:none;
+    }
+    .overlay-top{ top:0; height: 40%; }
+    .overlay-bottom{ bottom:0; height: 40%; }
+    .focus-strip{
+      position:fixed;
+      left:0; right:0;
+      top: 40%;
+      height: 20%;
+      border-top: 2px solid rgba(37,99,235,.35);
+      border-bottom: 2px solid rgba(37,99,235,.35);
+      z-index: 41;
+      pointer-events:none;
+      display:none;
+    }
+    .focus-on .focus-strip{ display:block; }
+
+    footer{
+      margin: 14px 0 4px;
+      color: var(--muted);
+      font-size: .9rem;
+      text-align:center;
+    }
+
+    @media (min-width: 860px){
+      .grid{ grid-template-columns: 1.4fr .6fr; }
+      textarea{ min-height: 320px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Focus de lectura (opc.) -->
+  <div class="overlay-top" aria-hidden="true"></div>
+  <div class="focus-strip" aria-hidden="true"></div>
+  <div class="overlay-bottom" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><i class="fa-solid fa-book-open"></i></div>
+        <div>
+          <h1>DysHelper</h1>
+          <div class="subtitle">Eines simples per facilitar la lectura i l’escriptura</div>
+        </div>
+      </div>
+      <span class="pill"><i class="fa-solid fa-mobile-screen"></i> Web app (1 fitxer)</span>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <label for="textInput">Text</label>
+        <textarea id="textInput" placeholder="Enganxa o escriu un text aquí..."></textarea>
+
+        <div class="row" style="margin-top:12px;">
+          <button id="toggleMode" class="btn secondary" type="button">
+            <i class="fa-solid fa-font"></i>
+            Mode dislèxia: OFF
+          </button>
+
+          <button id="toggleFocus" class="btn secondary" type="button">
+            <i class="fa-solid fa-eye"></i>
+            Focus lectura: OFF
+          </button>
+
+          <button id="highlightVowels" class="btn secondary" type="button">
+            <i class="fa-solid fa-highlighter"></i>
+            Ressalta vocals
+          </button>
+
+          <button id="clearBtn" class="btn secondary" type="button">
+            <i class="fa-solid fa-eraser"></i>
+            Neteja
+          </button>
+
+          <button id="demoBtn" class="btn secondary" type="button">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            Text de prova
+          </button>
+        </div>
+
+        <div class="small" style="margin-top:10px;">
+          Prova: activa el mode dislèxia, canvia el fons i fes “Llegeix” per escoltar el text.
+        </div>
+
+        <div class="control" style="margin-top:12px;">
+          <label style="margin:0 0 6px;">Vista amb vocals ressaltades</label>
+          <div id="vowelPreview" class="small" style="white-space:pre-wrap;"></div>
+          <div class="small" style="margin-top:6px;">
+            (Això no canvia el text original, només crea una previsualització.)
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2 style="margin:0 0 10px; font-size:1.05rem;">Lectura en veu alta</h2>
+
+        <div class="row">
+          <button id="speakBtn" class="btn" type="button">
+            <i class="fa-solid fa-volume-high"></i>
+            Llegeix
+          </button>
+          <button id="pauseBtn" class="btn secondary" type="button">
+            <i class="fa-solid fa-pause"></i>
+            Pausa
+          </button>
+          <button id="stopBtn" class="btn danger" type="button">
+            <i class="fa-solid fa-stop"></i>
+            Atura
+          </button>
+        </div>
+
+        <div class="controls">
+          <div class="control">
+            <label for="rateRange" style="margin:0 0 6px;">Velocitat: <span id="rateVal">1.0</span>x</label>
+            <input id="rateRange" type="range" min="0.6" max="1.6" step="0.1" value="1.0" />
+            <div class="small">Baixa-la si vols una lectura més lenta.</div>
+          </div>
+
+          <div class="control">
+            <label for="pitchRange" style="margin:0 0 6px;">To (pitch): <span id="pitchVal">1.0</span></label>
+            <input id="pitchRange" type="range" min="0.6" max="1.6" step="0.1" value="1.0" />
+          </div>
+
+          <div class="control">
+            <label for="bgSelect" style="margin:0 0 6px;">Color de fons</label>
+            <select id="bgSelect" style="width:100%; padding:10px; border-radius:12px; border:1px solid var(--border);">
+              <option value="#f2f6ff">Blau molt suau</option>
+              <option value="#fff7e6">Crema</option>
+              <option value="#f3f4f6">Gris clar</option>
+              <option value="#ecfeff">Cian suau</option>
+            </select>
+            <div class="small">Fons no blanc per ajudar a la lectura.</div>
+          </div>
+
+          <div class="control">
+            <label for="sizeRange" style="margin:0 0 6px;">Mida del text: <span id="sizeVal">16</span>px</label>
+            <input id="sizeRange" type="range" min="14" max="26" step="1" value="16" />
+          </div>
+        </div>
+
+        <div id="status" class="small" style="margin-top:10px;">Estat: preparat.</div>
+      </aside>
+    </div>
+
+    <footer>
+      PR4.4 — Web app per ajudar amb dislèxia. Fitxer únic: <strong>index.html</strong>
+    </footer>
+  </div>
+
+  <script>
+    // Elements
+    const textInput = document.getElementById('textInput');
+
+    const toggleMode = document.getElementById('toggleMode');
+    const toggleFocus = document.getElementById('toggleFocus');
+    const highlightVowelsBtn = document.getElementById('highlightVowels');
+    const vowelPreview = document.getElementById('vowelPreview');
+
+    const clearBtn = document.getElementById('clearBtn');
+    const demoBtn = document.getElementById('demoBtn');
+
+    const speakBtn = document.getElementById('speakBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const stopBtn = document.getElementById('stopBtn');
+
+    const rateRange = document.getElementById('rateRange');
+    const rateVal = document.getElementById('rateVal');
+    const pitchRange = document.getElementById('pitchRange');
+    const pitchVal = document.getElementById('pitchVal');
+
+    const bgSelect = document.getElementById('bgSelect');
+
+    const sizeRange = document.getElementById('sizeRange');
+    const sizeVal = document.getElementById('sizeVal');
+
+    const statusEl = document.getElementById('status');
+
+    // Estat
+    let dysOn = false;
+    let focusOn = false;
+
+    // Utilitats
+    function setStatus(msg){ statusEl.textContent = 'Estat: ' + msg; }
+
+    // Mode dislèxia
+    toggleMode.addEventListener('click', () => {
+      dysOn = !dysOn;
+      textInput.classList.toggle('dyslexia', dysOn);
+      toggleMode.innerHTML = dysOn
+        ? '<i class="fa-solid fa-font"></i> Mode dislèxia: ON'
+        : '<i class="fa-solid fa-font"></i> Mode dislèxia: OFF';
+      setStatus(dysOn ? 'mode dislèxia activat.' : 'mode dislèxia desactivat.');
+    });
+
+    // Focus de lectura (overlay)
+    toggleFocus.addEventListener('click', () => {
+      focusOn = !focusOn;
+      document.body.classList.toggle('focus-on', focusOn);
+      toggleFocus.innerHTML = focusOn
+        ? '<i class="fa-solid fa-eye"></i> Focus lectura: ON'
+        : '<i class="fa-solid fa-eye"></i> Focus lectura: OFF';
+      setStatus(focusOn ? 'focus de lectura activat.' : 'focus de lectura desactivat.');
+    });
+
+    // Canvi de fons
+    bgSelect.addEventListener('change', () => {
+      document.body.style.background = bgSelect.value;
+      setStatus('fons canviat.');
+    });
+
+    // Mida del text
+    function applyFontSize(px){
+      textInput.style.fontSize = px + 'px';
+      sizeVal.textContent = px;
+    }
+    sizeRange.addEventListener('input', () => applyFontSize(Number(sizeRange.value)));
+    applyFontSize(Number(sizeRange.value));
+
+    // Text de prova
+    demoBtn.addEventListener('click', () => {
+      textInput.value =
+`La dislèxia pot fer que llegir sigui més difícil, però amb algunes eines es pot facilitar.
+Prova:
+- Activar el mode dislèxia
+- Canviar el color de fons
+- Escoltar el text en veu alta amb una velocitat més lenta.
+
+Aquesta app vol ajudar a llegir amb més calma i menys fatiga.`;
+      vowelPreview.textContent = '';
+      setStatus('text de prova posat.');
+    });
+
+    // Netejar
+    clearBtn.addEventListener('click', () => {
+      textInput.value = '';
+      vowelPreview.textContent = '';
+      stopSpeech();
+      setStatus('text esborrat.');
+    });
+
+    // Ressaltar vocals (previsualització)
+    function escapeHtml(str){
+      return str
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'","&#039;");
+    }
+    highlightVowelsBtn.addEventListener('click', () => {
+      const t = textInput.value;
+      if (!t.trim()){
+        setStatus('escriu un text primer.');
+        return;
+      }
+      const safe = escapeHtml(t);
+      // vocals: a e i o u + accents + ü
+      const regex = /[aàáâäeèéêëiìíîïoòóôöuùúûü]/gi;
+      const marked = safe.replace(regex, m => `<span style="font-weight:900; text-decoration:underline;">${m}</span>`);
+      vowelPreview.innerHTML = marked;
+      setStatus('vocals ressaltades (previsualització).');
+    });
+
+    // Text-to-Speech
+    let utterance = null;
+
+    function canSpeak(){
+      return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    }
+
+    function stopSpeech(){
+      if (!canSpeak()) return;
+      window.speechSynthesis.cancel();
+      utterance = null;
+    }
+
+    rateRange.addEventListener('input', () => {
+      rateVal.textContent = Number(rateRange.value).toFixed(1);
+    });
+    pitchRange.addEventListener('input', () => {
+      pitchVal.textContent = Number(pitchRange.value).toFixed(1);
+    });
+
+    speakBtn.addEventListener('click', () => {
+      const text = textInput.value.trim();
+      if (!text){
+        setStatus('escriu o enganxa un text primer.');
+        return;
+      }
+      if (!canSpeak()){
+        setStatus('el navegador no suporta lectura en veu alta.');
+        return;
+      }
+
+      stopSpeech();
+      utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = Number(rateRange.value);
+      utterance.pitch = Number(pitchRange.value);
+
+      utterance.onstart = () => setStatus('llegint...');
+      utterance.onend = () => setStatus('lectura finalitzada.');
+      utterance.onerror = () => setStatus('error amb la lectura.');
+
+      window.speechSynthesis.speak(utterance);
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      if (!canSpeak()) return;
+
+      if (window.speechSynthesis.speaking && !window.speechSynthesis.paused){
+        window.speechSynthesis.pause();
+        setStatus('en pausa.');
+        return;
+      }
+      if (window.speechSynthesis.paused){
+        window.speechSynthesis.resume();
+        setStatus('continuant lectura...');
+      }
+    });
+
+    stopBtn.addEventListener('click', () => {
+      stopSpeech();
+      setStatus('aturat.');
+    });
+
+    // Estat inicial
+    setStatus('preparat.');
+  </script>
+</body>
+</html>
